@@ -39,6 +39,33 @@ public class Grid {
         }
     }
 
+    /**
+     * 789. 逃脱阻碍者
+     * 1. 必要性：只要有阻碍者满足先到target必输，因为它有一个必胜的“守株待兔”策略
+     * 2. 充分性：若所有阻碍者满足 d(S, T) < d(G_i, T)，玩家必赢玩家同样只需采取最简单的策略：沿任意一条最短路径全速直奔终点
+     * @param ghosts g
+     * @param target t
+     * @return ans
+     */
+    public boolean escapeGhosts(int[][] ghosts, int[] target) {
+        // 玩家从 (0, 0) 到 target 的曼哈顿距离
+        int playerDist = manhattanDistance(0, 0, target[0], target[1]);
+
+        for (int[] ghost : ghosts) {
+            int ghostDist = manhattanDistance(ghost[0], ghost[1], target[0], target[1]);
+            // 只要有任意阻碍者能比玩家更早或同时到达终点，玩家就无法逃脱
+            if (ghostDist <= playerDist) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private int manhattanDistance(int x1, int y1, int x2, int y2) {
+        return Math.abs(x1 - x2) + Math.abs(y1 - y2);
+    }
+
 
     /**
      * 785. 判断二分图
