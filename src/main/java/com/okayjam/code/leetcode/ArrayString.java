@@ -93,6 +93,36 @@ public class ArrayString {
         nums[j] = temp;
     }
 
+
+    /**
+     * 790. 多米诺和托米诺平铺
+     * @param n n
+     * @return ans
+     */
+    public int numTilings(int n) {
+        final int MOD = 1_000_000_007;
+        // 第 1 列初始状态：前 0 列已铺满，第 1 列全空 (00)
+        long s0 = 1; // 00: 上下均空
+        long s1 = 0; // 01: 仅上满
+        long s2 = 0; // 10: 仅下满
+        long s3 = 0; // 11: 上下均满
+
+        // 从第 1 列推进到第 n + 1 列
+        for (int i = 1; i <= n; i++) {
+            long next0 = (s0 + s3) % MOD;
+            long next1 = (s0 + s2) % MOD;
+            long next2 = (s0 + s1) % MOD;
+            long next3 = (s0 + s1 + s2) % MOD;
+
+            s0 = next0;
+            s1 = next1;
+            s2 = next2;
+            s3 = next3;
+        }
+        // 前 n 列全满且第 n + 1 列全空，即最终答案
+        return (int) s0;
+    }
+
     /**
      * 788. 旋转数字
      * @param n n
