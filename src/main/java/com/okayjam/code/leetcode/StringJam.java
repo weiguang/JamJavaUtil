@@ -1,7 +1,6 @@
 package com.okayjam.code.leetcode;
 
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class StringJam {
@@ -67,6 +66,33 @@ public class StringJam {
     static class TrieNode {
         TrieNode[] children = new TrieNode[26];
         String word = null; // 节点到达词根结尾时直接存储完整词根
+    }
+
+
+    /**
+     * 791. 自定义字符串排序
+     * @param order order
+     * @param s s
+     * @return ans
+     */
+    public String customSortString(String order, String s) {
+        int[] maps = new int[26];
+        for (int i = 0; i < s.length(); i++) {
+            maps[s.charAt(i) - 'a']++;
+        }
+        StringBuilder sb =  new StringBuilder(s.length());
+        for (char c : order.toCharArray()) {
+            if (maps[c - 'a'] != 0) {
+                sb.append(String.valueOf(c).repeat( maps[c - 'a']));
+                maps[c - 'a'] = 0;
+            }
+        }
+        for (int i = 0; i < 26; i++) {
+            if (maps[i] != 0) {
+                sb.append(String.valueOf((char) ('a' + i)).repeat( maps[i]));
+            }
+        }
+        return sb.toString();
     }
 
     /**
