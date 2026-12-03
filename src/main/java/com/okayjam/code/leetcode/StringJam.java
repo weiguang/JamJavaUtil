@@ -68,6 +68,54 @@ public class StringJam {
         String word = null; // 节点到达词根结尾时直接存储完整词根
     }
 
+    /**
+     * 792. 匹配子序列的单词数
+     * @param s s
+     * @param words words
+     * @return ans
+     */
+    public int numMatchingSubseq(String s, String[] words) {
+        // 26 个字母桶，存储 int[]{wordIdx, charIdx}
+        // wordIdx: 单词在 words 中的下标；charIdx: 当前等待匹配的字符位置
+        @SuppressWarnings("unchecked")
+        Deque<int[]>[] buckets = new ArrayDeque[26];
+        for (int i = 0; i < 26; i++) {
+            buckets[i] = new ArrayDeque<>();
+        }
+
+        // 1. 初始化：按每个单词的首字母放入对应桶中
+        for (int i = 0; i < words.length; i++) {
+            if (!words[i].isEmpty()) {
+                buckets[words[i].charAt(0) - 'a'].offer(new int[]{i, 0});
+            }
+        }
+
+        int count = 0;
+
+        // 2. 单次遍历主串 s，同步推进所有等待当前字符的单词状态
+        for (int i = 0; i < s.length(); i++) {
+            Deque<int[]> bucket = buckets[s.charAt(i) - 'a'];
+            // 必须先固定当前轮次的队列长度，防止同字符连续匹配（如 "aa" 遇到 'a' 时被推进两次）
+            int size = bucket.size();
+
+            for (int k = 0; k < size; k++) {
+                int[] state = bucket.poll();
+                int wordIdx = state[0];
+                int nextCharIdx = state[1] + 1;
+
+                if (nextCharIdx == words[wordIdx].length()) {
+                    // 该单词所有字符均已匹配完成
+                    count++;
+                } else {
+                    // 更新指针，转入下一个目标字符对应的桶
+                    state[1] = nextCharIdx;
+                    char nextChar = words[wordIdx].charAt(nextCharIdx);
+                    buckets[nextChar - 'a'].offer(state);
+                }
+            }
+        }
+        return count;
+    }
 
     /**
      * 791. 自定义字符串排序
