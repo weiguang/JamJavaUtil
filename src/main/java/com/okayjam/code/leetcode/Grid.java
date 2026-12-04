@@ -9,6 +9,7 @@ import java.util.*;
 public class Grid {
     public static void main(String[] args) {
         System.out.println("Default main method!");
+        new Grid().validTicTacToe(new String[]{"XOX", "O O", "XOX"});
     }
 
     private final static int[][] DIRECTIONS4 = {{-1, 0}, {0, -1}, {1, 0}, {0, 1}};
@@ -37,6 +38,58 @@ public class Grid {
                 parent[rootX] = rootY;
             }
         }
+    }
+
+
+    /**
+     * 794. 有效的井字游戏
+     * 正负抵消计数法：
+     * 将 'X' 记为 +1，'O' 记为 -1，空格记为 0。
+     * 一次遍历同时统计：全局棋子数量差（turns）以及 8 条连线（3行 + 3列 + 2对角线）的累计和。
+     * @param board board
+     * @return ans
+     */
+    public boolean validTicTacToe(String[] board) {
+        // turns = X的数量 - O的数量；diag 为主对角线累计和，antiDiag 为副对角线累计和
+        int turns = 0, diag = 0, antiDiag = 0;
+        // rows[i] 记录第 i 行的累计和，cols[j] 记录第 j 列的累计和
+        int[] rows = new int[3], cols = new int[3];
+
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                char c = board[i].charAt(j);
+                // 映射当前格子分值：X -> +1, O -> -1, 空格 -> 0
+                int val = c == 'X' ? 1 : (c == 'O' ? -1 : 0);
+
+                turns += val;
+                rows[i] += val;
+                cols[j] += val;
+                // 主对角线：(0,0), (1,1), (2,2)
+                if (i == j) diag += val;
+                // 副对角线：(0,2), (1,1), (2,0) —— 注意中心格 (1,1) 会同时命中两个 if
+                if (i + j == 2) antiDiag += val;
+            }
+        }
+
+        // 只有整条线全为 'X' 时累计和才为 3（混入 'O' 或空格都会导致和小于 3）
+        boolean xWin = rows[0] == 3 || rows[1] == 3 || rows[2] == 3
+                || cols[0] == 3 || cols[1] == 3 || cols[2] == 3
+                || diag == 3 || antiDiag == 3;
+        // 同理，只有整条线全为 'O' 时累计和才为 -3
+        boolean oWin = rows[0] == -3 || rows[1] == -3 || rows[2] == -3
+                || cols[0] == -3 || cols[1] == -3 || cols[2] == -3
+                || diag == -3 || antiDiag == -3;
+
+        // 边界 1：X 先手交替落子，任意合法局面 X 只能比 O 多 1 个（turns == 1）或一样多（turns == 0）
+        if (turns != 0 && turns != 1) return false;
+        // 边界 2：若 X 获胜，最后一步必为 X 所下，此时 X 必须比 O 多 1 个
+        if (xWin && turns != 1) return false;
+        // 边界 3：若 O 获胜，最后一步必为 O 所下，此时 X 和 O 数量必须相等
+        // （注：若 xWin 与 oWin 同时为 true，turns 不可能同时满足 == 1 和 == 0，会自动在此处拦截）
+        if (oWin && turns != 0) return false;
+
+        // 其余情况（包含无人获胜的未下满棋盘与平局满盘）均合法
+        return true;
     }
 
     /**
