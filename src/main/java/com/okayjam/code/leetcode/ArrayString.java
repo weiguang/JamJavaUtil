@@ -95,6 +95,34 @@ public class ArrayString {
 
 
     /**
+     * 795. 区间子数组个数
+     * @param nums nums
+     * @param left left
+     * @param right right
+     * @return ans
+     */
+    public int numSubarrayBoundedMax(int[] nums, int left, int right) {
+        int ans = 0;
+        int lastInvalid = -1; // 最近一次“墙”（> right）的下标
+        int lastValid = -1;   // 最近一次“绿灯”（在 [left, right] 内）的下标
+
+        for (int i = 0; i < nums.length; i++) {
+            if (nums[i] > right) {
+                lastInvalid = i; // 遇到墙，更新墙的位置
+            } else if (nums[i] >= left) {
+                lastValid = i;   // 遇到绿灯，更新绿灯位置
+            }
+            // 如果是小于 left 的“黄灯”，两个位置都不变，直接沿用之前的状态
+
+            // 只有当最近的绿灯在墙的右边时，才能构成合法子数组
+            if (lastValid > lastInvalid) {
+                ans += lastValid - lastInvalid;
+            }
+        }
+        return ans;
+    }
+
+    /**
      * 790. 多米诺和托米诺平铺
      * @param n n
      * @return ans
