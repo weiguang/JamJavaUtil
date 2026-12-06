@@ -69,6 +69,16 @@ public class StringJam {
     }
 
     /**
+     * 796. 旋转字符串
+     * @param s s
+     * @param goal goal
+     * @return ans
+     */
+    public boolean rotateString(String s, String goal) {
+        return s.length() == goal.length() && (s + s).contains(goal);
+    }
+
+    /**
      * 792. 匹配子序列的单词数
      * @param s s
      * @param words words
