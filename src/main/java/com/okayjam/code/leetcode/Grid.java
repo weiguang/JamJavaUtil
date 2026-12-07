@@ -40,6 +40,31 @@ public class Grid {
         }
     }
 
+    /**
+     * 797. 所有可能的路径
+     * @param graph graph
+     * @return ans
+     */
+    public List<List<Integer>> allPathsSourceTarget(int[][] graph) {
+        List<List<Integer>> ans = new ArrayList<>();
+        List<Integer> path = new ArrayList<>();
+        path.add(0);
+        allPathsSourceTargetDfs(graph, 0, path, ans);
+        return ans;
+    }
+
+    private void allPathsSourceTargetDfs(int[][] graph, int u, List<Integer> path, List<List<Integer>> ans) {
+        if (u == graph.length - 1) {
+            ans.add(new ArrayList<>(path));
+            return;
+        }
+
+        for (int next : graph[u]) {
+            path.add(next);
+            allPathsSourceTargetDfs(graph, next, path, ans);
+            path.remove(path.size() - 1);
+        }
+    }
 
     /**
      * 794. 有效的井字游戏
