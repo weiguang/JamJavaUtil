@@ -93,6 +93,29 @@ public class ArrayString {
         nums[j] = temp;
     }
 
+    /**
+     * 799. 香槟塔
+     * @param poured 倾倒香槟总杯数
+     * @param query_row 杯子的位置数
+     * @param query_glass 行数
+     * @return ans
+     */
+    public double champagneTower(int poured, int query_row, int query_glass) {
+        double[] dp = new double[query_row + 1];
+        dp[0] = poured;
+
+        for (int i = 0; i < query_row; i++) {
+            // 从右往左原地更新，避免覆盖当前行尚未读取的 dp[j]
+            for (int j = i; j >= 0; j--) {
+                // 若 dp[j] <= 1.0，溢出量为 0，此时 dp[j] 会被正确重置为 0.0
+                double halfOverflow = Math.max(0.0, dp[j] - 1.0) / 2.0;
+                dp[j] = halfOverflow;      // 覆盖为下一行第 j 个杯子来自正上方的流入量
+                dp[j + 1] += halfOverflow; // 累加为下一行第 j+1 个杯子来自左上方的流入量
+            }
+        }
+
+        return Math.min(1.0, dp[query_glass]);
+    }
 
     /**
      * 795. 区间子数组个数
