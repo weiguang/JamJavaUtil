@@ -41,6 +41,95 @@ public class Grid {
     }
 
     /**
+     * 802. 找到最终的安全状态
+     * 在规定的数据量中，三色标记 DFS 更快
+     * 如果节点规模达到 10^5 - 106 且图退化成一条单向长链，递归 DFS 会直接抛出 StackOverflowError,使用方法2 基于堆内存队列的 BFS
+     * @param graph graph
+     * @return ans
+     */
+    public List<Integer> eventualSafeNodes(int[][] graph) {
+        int n = graph.length;
+        // 0: 未访问
+        // 1: 正在当前递归栈中访问（或已确认为会入环的危险节点）
+        // 2: 已确认所有出边均通向安全节点（安全节点）
+        int[] color = new int[n];
+        List<Integer> ans = new ArrayList<>();
+
+        // 按升序遍历每个节点，符合安全条件的直接加入结果集，天然有序
+        for (int i = 0; i < n; i++) {
+            if (eventualSafeNodesDfs(i, graph, color)) {
+                ans.add(i);
+            }
+        }
+        return ans;
+    }
+
+    private boolean eventualSafeNodesDfs(int u, int[][] graph, int[] color) {
+        // 记忆化剪枝：如果节点已被访问过，直接返回其是否安全（只有状态 2 为安全）
+        if (color[u] > 0) {
+            return color[u] == 2;
+        }
+        // 先假设当前节点在访问中（危险状态）
+        color[u] = 1;
+        for (int v : graph[u]) {
+            // 只要有一条出边通向环（或已知的危险节点），当前节点 u 就不安全
+            // 注意：此处直接 return false，刻意保留 color[u] = 1 作为“危险”缓存
+            if (!eventualSafeNodesDfs(v, graph, color)) {
+                return false;
+            }
+        }
+        // 所有出边均已安全返回，正式将 u 标记为安全节点
+        color[u] = 2;
+        return true;
+    }
+
+
+    public List<Integer> eventualSafeNodes2(int[][] graph) {
+        int n = graph.length;
+        // 反图：revGraph.get(v) 存储所有指向 v 的前驱节点 u
+        List<List<Integer>> revGraph = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) {
+            revGraph.add(new ArrayList<>());
+        }
+        // 记录原图中每个节点的出度
+        int[] outDegree = new int[n];
+        for (int u = 0; u < n; u++) {
+            outDegree[u] = graph[u].length;
+            for (int v : graph[u]) {
+                // 原图有边 u -> v，反图记录 v -> u
+                revGraph.get(v).add(u);
+            }
+        }
+        // 将所有初始出度为 0 的终端节点入队，作为第一批安全节点
+        Queue<Integer> queue = new ArrayDeque<>();
+        for (int i = 0; i < n; i++) {
+            if (outDegree[i] == 0) {
+                queue.offer(i);
+            }
+        }
+        // BFS 逐层剥离：安全节点的前驱节点减去一条“安全出边”
+        while (!queue.isEmpty()) {
+            int curr = queue.poll();
+            for (int prev : revGraph.get(curr)) {
+                // 当 prev 的所有出边都通向安全节点时，prev 也成为安全节点
+                if (--outDegree[prev] == 0) {
+                    queue.offer(prev);
+                }
+            }
+        }
+
+        // 按升序收集所有出度被成功消为 0 的节点
+        List<Integer> ans = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            if (outDegree[i] == 0) {
+                ans.add(i);
+            }
+        }
+        return ans;
+    }
+
+
+    /**
      * 797. 所有可能的路径
      * @param graph graph
      * @return ans
