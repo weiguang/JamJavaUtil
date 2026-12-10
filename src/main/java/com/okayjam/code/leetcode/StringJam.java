@@ -69,6 +69,26 @@ public class StringJam {
     }
 
     /**
+     * 804. 唯一摩尔斯密码词
+     * @param words words
+     * @return ans
+     */
+    public int uniqueMorseRepresentations(String[] words) {
+        String[] morse = new String[] {".-","-...","-.-.","-..",".","..-.","--.","....","..",".---","-.-",".-..","--"
+                ,"-.","---",".--.","--.-",".-.","...","-","..-","...-",".--","-..-","-.--","--.."};
+        Set<String> set = new HashSet<>();
+        StringBuilder sb = new StringBuilder();
+        for (String word : words) {
+            for (char c : word.toCharArray()) {
+                sb.append(morse[c - 'a']);
+            }
+            set.add(sb.toString());
+            sb.setLength(0);
+        }
+        return set.size();
+    }
+
+    /**
      * 796. 旋转字符串
      * @param s s
      * @param goal goal
