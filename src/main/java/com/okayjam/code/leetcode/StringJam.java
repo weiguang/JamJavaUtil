@@ -69,6 +69,26 @@ public class StringJam {
     }
 
     /**
+     * 806. 写字符串需要的行数
+     * @param widths w
+     * @param s s
+     * @return ans
+     */
+    public int[] numberOfLines(int[] widths, String s) {
+        int lines = 1;
+        int curWidth = 0;
+        int maxWidth = 100;
+        for (int i = 0, n = s.length(); i < n; i++) {
+            curWidth += widths[s.charAt(i) - 'a'];
+            if (curWidth > maxWidth) {
+                lines++;
+                curWidth = widths[s.charAt(i) - 'a'];
+            }
+        }
+        return new int[]{lines, curWidth};
+    }
+
+    /**
      * 804. 唯一摩尔斯密码词
      * @param words words
      * @return ans
