@@ -41,6 +41,36 @@ public class Grid {
     }
 
     /**
+     * 807. 保持城市天际线
+     * 贪心：每个位置能增高的上限，取决于所在行最大值（东西天际线）与所在列最大值（南北天际线）的较小值。
+     * 时间复杂度：O(n^2)，空间复杂度：O(n)
+     * @param grid grid
+     * @return ans
+     */
+    public int maxIncreaseKeepingSkyline(int[][] grid) {
+        int n = grid.length;
+        // 每行的最大值（东西方向天际线）
+        int[] wMax = new int[n];
+        // 每列的最大值（南北方向天际线）
+        int[] hMax = new int[n];
+        // 1. 预处理统计各行、各列的最高建筑
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                wMax[i] = Math.max(wMax[i], grid[i][j]);
+                hMax[j] = Math.max(hMax[j], grid[i][j]);
+            }
+        }
+        // 2. 贪心累加：在不突破行列天际线的前提下，将每座建筑升至最高允许高度
+        int ans = 0;
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                ans += Math.min(wMax[i], hMax[j]) - grid[i][j];
+            }
+        }
+        return ans;
+    }
+
+    /**
      * 802. 找到最终的安全状态
      * 在规定的数据量中，三色标记 DFS 更快
      * 如果节点规模达到 10^5 - 106 且图退化成一条单向长链，递归 DFS 会直接抛出 StackOverflowError,使用方法2 基于堆内存队列的 BFS
