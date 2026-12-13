@@ -69,6 +69,48 @@ public class StringJam {
     }
 
     /**
+     * 809. 情感丰富的文字
+     * @param s s
+     * @param words w
+     * @return ans
+     */
+    public int expressiveWords(String s, String[] words) {
+        int ans = 0;
+        for (String word : words) {
+            if (expressiveWordsCheck(s, word)) {
+                ans++;
+            }
+        }
+        return ans;
+    }
+
+    private boolean expressiveWordsCheck(String s, String word) {
+        int i = 0, j = 0;
+        int n = s.length(), m = word.length();
+        while (i < n && j < m) {
+            if (s.charAt(i) != word.charAt(j)) {
+                return false;
+            }
+            char ch = s.charAt(i);
+            int cntS = 0; //统计 s 中当前连续相同字符的长度
+            while (i < n && s.charAt(i) == ch) {
+                cntS++;
+                i++;
+            }
+            int cntW = 0; //统计 word 中当前连续相同字符的长度
+            while (j < m && word.charAt(j) == ch) {
+                cntW++;
+                j++;
+            }
+            // 无法缩短字符，且需要扩张时目标长度必须达到 3 或以上
+            if (cntS < cntW || (cntS != cntW && cntS < 3)) {
+                return false;
+            }
+        }
+        return i == n && j == m;
+    }
+
+    /**
      * 806. 写字符串需要的行数
      * @param widths w
      * @param s s
