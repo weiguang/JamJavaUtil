@@ -69,6 +69,26 @@ public class StringJam {
     }
 
     /**
+     * 811. 子域名访问计数
+     * @param cpdomains domains
+     * @return ans
+     */
+    public List<String> subdomainVisits(String[] cpdomains) {
+        Map<String, Integer> map1 = new HashMap<>();
+        for (String cpdomain : cpdomains) {
+            int rep , pre = cpdomain.indexOf(" ");
+            rep = Integer.parseInt(cpdomain.substring(0, pre));
+            for (int i = cpdomain.length() - 1; i >= pre; i--) {
+                if (cpdomain.charAt(i) == ' ' || cpdomain.charAt(i) == '.') {
+                    map1.merge(cpdomain.substring(i + 1), rep, Integer::sum);
+                }
+            }
+        }
+        return map1.entrySet().stream().map(v -> v.getValue() + " " + v.getKey()).collect(Collectors.toList());
+    }
+
+
+    /**
      * 809. 情感丰富的文字
      * @param s s
      * @param words w
