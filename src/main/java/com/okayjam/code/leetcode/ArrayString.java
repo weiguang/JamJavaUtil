@@ -94,6 +94,48 @@ public class ArrayString {
     }
 
     /**
+     * 812. 最大三角形面积
+     * @param points points
+     * @return ans
+     */
+    public double largestTriangleArea(int[][] points) {
+        int n = points.length;
+        double ans = 0;
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                for (int k = j + 1; k < n; k++) {
+                    ans = Math.max(ans, calculateTriangleArea(points[i], points[j], points[k]));
+                }
+            }
+        }
+        return ans;
+    }
+
+    /**
+     * 计算三个点构成的三角形面积（double[] 版本）
+     *
+     * @param point1 第一个点，格式为 [x1, y1]
+     * @param point2 第二个点，格式为 [x2, y2]
+     * @param point3 第三个点，格式为 [x3, y3]
+     * @return 三角形面积（若三点共线则返回 0.0）
+     */
+    public static double calculateTriangleArea(int[] point1, int[] point2, int[] point3) {
+        if (point1 == null || point2 == null || point3 == null ||
+                point1.length < 2 || point2.length < 2 || point3.length < 2) {
+            throw new IllegalArgumentException("每个点都必须包含至少 2 个坐标值 [x, y]");
+        }
+
+        // 转为 long 避免整型相乘溢出
+        long x1 = point1[0], y1 = point1[1];
+        long x2 = point2[0], y2 = point2[1];
+        long x3 = point3[0], y3 = point3[1];
+
+        long crossProduct = (x2 - x1) * (y3 - y1) - (y2 - y1) * (x3 - x1);
+
+        return Math.abs(crossProduct) / 2.0;
+    }
+
+    /**
      * 799. 香槟塔
      * @param poured 倾倒香槟总杯数
      * @param query_row 杯子的位置数
