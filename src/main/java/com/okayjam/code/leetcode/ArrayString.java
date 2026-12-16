@@ -94,6 +94,41 @@ public class ArrayString {
     }
 
     /**
+     * 813. 最大平均值和的分组
+     * @param nums nums
+     * @param k k
+     * @return ans
+     */
+    public double largestSumOfAverages(int[] nums, int k) {
+        int n = nums.length;
+        // 1. 计算前缀和（使用 double 避免后续求平均值时发生整数除法截断）
+        double[] prefix = new double[n + 1];
+        for (int i = 0; i < n; i++) {
+            prefix[i + 1] = prefix[i] + nums[i];
+        }
+
+        // 2. 初始化：dp[i] 表示前 i 个元素分成当前组数的最大平均值和
+        // 分成 1 组时，前 i 个元素整体求平均（分母为元素个数 i）
+        double[] dp = new double[n + 1];
+        for (int i = 1; i <= n; i++) {
+            dp[i] = prefix[i] / i;
+        }
+
+        // 3. 枚举目标分组数 m（因元素全为正数，分成恰好 k 组一定比少于 k 组更优）
+        for (int m = 2; m <= k; m++) {
+            // 倒序枚举前 i 个元素：确保读取的 dp[j] 仍是上一轮（m-1 组）的旧值，避免状态被提前覆盖
+            for (int i = n; i >= m; i--) {
+                // 枚举最后一刀的切分点 j：前 j 个元素分 m-1 组，剩余 [j, i-1] 共 i-j 个元素作为第 m 组
+                for (int j = m - 1; j < i; j++) {
+                    dp[i] = Math.max(dp[i], dp[j] + (prefix[i] - prefix[j]) / (i - j));
+                }
+            }
+        }
+        return dp[n];
+    }
+
+
+    /**
      * 812. 最大三角形面积
      * @param points points
      * @return ans
