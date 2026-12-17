@@ -25,6 +25,25 @@ public class Tree {
     }
 
     /**
+     * 814. 二叉树剪枝
+     * @param root root
+     * @return ans
+     */
+    public TreeNode pruneTree(TreeNode root) {
+        boolean b = pruneTreeDfs(root);
+        return b ? root : null;
+    }
+
+    private boolean pruneTreeDfs(TreeNode root) {
+        if (root == null) return false;
+        boolean l = pruneTreeDfs(root.left);
+        boolean r = pruneTreeDfs(root.right);
+        if (!l) root.left = null;
+        if (!r) root.right = null;
+        return l || r || root.val == 1;
+    }
+
+    /**
      * 计算树的最大深度deep，高度height
      * @param root root
      * @return 深度
