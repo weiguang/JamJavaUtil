@@ -68,6 +68,62 @@ public class StringJam {
         String word = null; // 节点到达词根结尾时直接存储完整词根
     }
 
+
+    /**
+     * 816. 模糊坐标
+     * @param s s
+     * @return ans
+     */
+    public List<String> ambiguousCoordinates(String s) {
+        List<String> ans = new ArrayList<>();
+        // 1. 去掉首尾的 '(' 和 ')'，只保留中间的数字串
+        String digits = s.substring(1, s.length() - 1);
+        int n = digits.length();
+
+        // 2. 枚举逗号位置 i，把 digits 切成非空的 left 和 right
+        for (int i = 1; i < n; i++) {
+            List<String> leftList = getValidNumbers(digits.substring(0, i));
+            // 剪枝：如果左边没有合法表示，直接跳过
+            if (leftList.isEmpty()) {
+                continue;
+            }
+            List<String> rightList = getValidNumbers(digits.substring(i));
+
+            // 3. 把左右两边的合法数字两两组合（注意逗号后有一个空格）
+            for (String left : leftList) {
+                for (String right : rightList) {
+                    ans.add("(" + left + ", " + right + ")");
+                }
+            }
+        }
+        return ans;
+    }
+
+    // 返回数字串 part 添加 0 个或 1 个小数点后的所有合法表示
+    private List<String> getValidNumbers(String part) {
+        List<String> res = new ArrayList<>();
+
+        // 情况一：不加小数点（当作整数）
+        // 长度为 1（如 "0"），或者开头不是 '0'（如 "10"）才合法
+        if (part.length() == 1 || part.charAt(0) != '0') {
+            res.add(part);
+        }
+        // 情况二：加一个小数点（枚举插在每两个相邻字符之间）
+        for (int pos = 1; pos < part.length(); pos++) {
+            String intPart = part.substring(0, pos);
+            String decPart = part.substring(pos);
+            // 整数部分看开头：不能有多余的前导零
+            boolean intValid = (intPart.length() == 1 || intPart.charAt(0) != '0');
+            // 小数部分看末尾：不能有多余的尾随零
+            boolean decValid = (decPart.charAt(decPart.length() - 1) != '0');
+
+            if (intValid && decValid) {
+                res.add(intPart + "." + decPart);
+            }
+        }
+        return res;
+    }
+
     /**
      * 811. 子域名访问计数
      * @param cpdomains domains
