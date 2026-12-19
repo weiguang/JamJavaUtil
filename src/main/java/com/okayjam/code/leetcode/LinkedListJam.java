@@ -51,6 +51,38 @@ public class LinkedListJam {
     }
 
     /**
+     * 817. 链表组件
+     * @param head head
+     * @param nums nums
+     * @return ans
+     */
+    public int numComponents(ListNode head, int[] nums) {
+        // 将 nums 存入 HashSet，后续按 O(1) 时间判断节点值是否存在
+        Set<Integer> set = new HashSet<>();
+        for (int num : nums) {
+            set.add(num);
+        }
+
+        int count = 0;
+        boolean inComponent = false; // 标记当前是否正处于某个组件内
+
+        for (ListNode cur = head; cur != null; cur = cur.next) {
+            if (set.contains(cur.val)) {
+                // 从“不在组件内”变成“在组件内”，说明遇到了新组件的起点
+                if (!inComponent) {
+                    count++;
+                    inComponent = true;
+                }
+            } else {
+                // 节点不在 nums 中，当前组件断开，重置标记
+                inComponent = false;
+            }
+        }
+
+        return count;
+    }
+
+    /**
      * 725. 分隔链表
      * @param head head
      * @param k k
