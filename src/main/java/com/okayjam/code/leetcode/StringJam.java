@@ -68,6 +68,43 @@ public class StringJam {
         String word = null; // 节点到达词根结尾时直接存储完整词根
     }
 
+    /**
+     * 819. 最常见的单词
+     * @param paragraph p
+     * @param banned b
+     * @return ans
+     */
+    public String mostCommonWord(String paragraph, String[] banned) {
+        // 预留容量避免扩容，用 addAll 省去 Arrays.asList 包装
+        Set<String> bannedSet = new HashSet<>(banned.length * 2);
+        Collections.addAll(bannedSet, banned);
+
+        Map<String, Integer> freq = new HashMap<>();
+        StringBuilder sb = new StringBuilder();
+        String ans = "";
+        int max = 0, n = paragraph.length();
+
+        for (int i = 0; i <= n; i++) {
+            // i == n 时补空格触发末词结算
+            // | 32 (0x20 = 'a' - 'A')：A-Z 转小写，a-z 不变，其他字符不会误落入 'a'..'z'
+            char c = i < n ? (char) (paragraph.charAt(i) | 32) : ' ';
+            if (c >= 'a' && c <= 'z') {
+                sb.append(c);
+            } else if (sb.length() > 0) {
+                // 仅缓冲非空时结算，自动跳过连续标点或空格
+                String word = sb.toString();
+                sb.setLength(0); // 在 continue 前清空，防止状态残留
+                if (bannedSet.contains(word)) continue;
+
+                int count = freq.merge(word, 1, Integer::sum);
+                if (count > max) {
+                    max = count;
+                    ans = word;
+                }
+            }
+        }
+        return ans;
+    }
 
     /**
      * 816. 模糊坐标
