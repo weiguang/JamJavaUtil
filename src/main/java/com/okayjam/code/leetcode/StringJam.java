@@ -69,6 +69,72 @@ public class StringJam {
     }
 
     /**
+     * 820. 单词的压缩编码
+     * @param words words
+     * @return ans
+     */
+    public int minimumLengthEncoding(String[] words) {
+        // 先按长度降序排列：长单词先占路径
+        Arrays.sort(words, (a, b) -> b.length() - a.length());
+
+        TrieNode root = new TrieNode();
+        int ans = 0;
+        for (String word : words) {
+            TrieNode cur = root;
+            boolean isNew = false;
+            for (int i = word.length() - 1; i >= 0; i--) {
+                int idx = word.charAt(i) - 'a';
+                if (cur.children[idx] == null) {
+                    cur.children[idx] = new TrieNode();
+                    isNew = true;
+                }
+                cur = cur.children[idx];
+            }
+            if (isNew) {
+                ans += word.length() + 1;
+            }
+        }
+        return ans;
+    }
+
+    /**
+     * 820. 单词的压缩编码
+     * @param words words
+     * @return ans
+     */
+    public int minimumLengthEncoding2(String[] words) {
+        TrieNode dic = new TrieNode();
+        for (String word : words) {
+            TrieNode cur = dic;
+            for (int i = word.length() -1; i >= 0; i--) {
+                int idx = word.charAt(i) - 'a';
+                if (cur.children[idx] == null) {
+                    cur.children[idx] = new TrieNode();
+                }
+                cur = cur.children[idx];
+            }
+            cur.word = word;
+        }
+        return minimumLengthEncodingDfs(dic);
+    }
+
+    private int minimumLengthEncodingDfs(TrieNode node) {
+        boolean isLeaf = true;
+        int total = 0;
+        for (TrieNode child : node.children) {
+            if (child != null) {
+                isLeaf = false;
+                total += minimumLengthEncodingDfs(child);
+            }
+        }
+        // 没有任何子节点，说明是叶子节点：贡献“单词长度 + '#'”
+        if (isLeaf) {
+            return node.word.length() + 1;
+        }
+        return total;
+    }
+
+    /**
      * 819. 最常见的单词
      * @param paragraph p
      * @param banned b
