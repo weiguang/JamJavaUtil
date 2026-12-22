@@ -68,6 +68,37 @@ public class StringJam {
         String word = null; // 节点到达词根结尾时直接存储完整词根
     }
 
+
+    /**
+     * 821. 字符的最短距离
+     * @param s s
+     * @param c c
+     * @return ans
+     */
+    public int[] shortestToChar(String s, char c) {
+        int n = s.length();
+        int[] ans = new int[n];
+        int  prev = 2*n;
+        for (int i = 0; i < n; i++) {
+            // 以前一个c基准计算距离
+            ans[i] = Math.abs(i - prev);
+            if (s.charAt(i) == c) {
+                // 重新以新基准i计算距离
+                for (int j = i; j >= 0; j--) {
+                    int dis = Math.abs(j - i);
+                    if(dis < ans[j]) {
+                        ans[j] = dis;
+                    } else {
+                        // 如果计算出来的距离更大，说明使用前面的c计算距离更好，没必要计算下去
+                        break;
+                    }
+                }
+                prev = i;
+            }
+        }
+        return ans;
+    }
+
     /**
      * 820. 单词的压缩编码
      * @param words words
