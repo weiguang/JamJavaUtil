@@ -94,6 +94,65 @@ public class ArrayString {
     }
 
     /**
+     * 823. 带因子的二叉树
+     * @param arr arr
+     * @return ans
+     */
+    public int numFactoredBinaryTrees(int[] arr) {
+        if (arr == null || arr.length == 0) return 0;
+        int n = arr.length;
+        int MOD = 1_000_000_007;
+        long ans = 0;
+        Arrays.sort(arr);
+        // 记录：数值 -> 排序后的下标
+        Map<Integer, Integer> indexMap = new HashMap<>((int) (n/0.75f + 1));
+        for (int i = 0; i < n; i++) {
+            indexMap.put(arr[i], i);
+        }
+        long[] dp = new long[n];
+        for (int i = 0; i < n; i++) {
+            dp[i] = 1;
+            for (int j = 0; j < i; j++) {
+                if (arr[i] % arr[j] == 0 ) {
+                    int rightVal = arr[i] / arr[j];
+                    // O(1) 拿到 k
+                    Integer k = indexMap.get(rightVal);
+                    if (k != null) {
+                        dp[i] = (dp[i] + dp[j] * dp[k]) % MOD;
+                    }
+                }
+            }
+            ans = (ans + dp[i]) % MOD;
+        }
+        return (int)ans;
+    }
+
+    /**
+     * 822. 翻转卡片游戏
+     * @param fronts fronts
+     * @param backs backs
+     * @return ans
+     */
+    public int flipgame(int[] fronts, int[] backs) {
+        int n = fronts.length;
+        Set<Integer> same = new HashSet<>();
+        for (int i = 0; i < n; i++) {
+            if (fronts[i] == backs[i]) {
+                same.add(fronts[i]);
+            }
+        }
+        int ans = Integer.MAX_VALUE;
+        for (int i = 0; i < n; i++) {
+            if (!same.contains(fronts[i])) {
+                ans = Math.min(ans, fronts[i]);
+            }
+            if (same.contains(backs[i])) continue;
+            ans = Math.min(ans, backs[i]);
+        }
+        return ans == Integer.MAX_VALUE ? 0 : ans;
+    }
+
+    /**
      * 813. 最大平均值和的分组
      * @param nums nums
      * @param k k
