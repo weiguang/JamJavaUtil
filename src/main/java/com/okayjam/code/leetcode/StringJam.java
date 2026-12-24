@@ -68,6 +68,39 @@ public class StringJam {
         String word = null; // 节点到达词根结尾时直接存储完整词根
     }
 
+    /**
+     * 824. 山羊拉丁文
+     * @param sentence sentence
+     * @return ans
+     */
+    public String toGoatLatin(String sentence) {
+        int n = sentence.length();
+        StringBuilder sb = new StringBuilder(n * 2);
+        int i = 0;
+        int wordIdx = 1;
+
+        while (i < n) {
+            // 双指针定位当前单词区间 [i, j)
+            int j = i;
+            while (j < n && sentence.charAt(j) != ' ') {j++;}
+
+            // 从第 2 个单词开始，先补一个空格
+            if (wordIdx > 1) {sb.append(' ');}
+
+            char first = sentence.charAt(i);
+            // 也可以换成 switch 判断，常数时间更低
+            if ("aeiouAEIOU".indexOf(first) != -1) {
+                sb.append(sentence, i, j);
+            } else {
+                // 单词长度为 1 时，i + 1 == j，append 空区间同样安全
+                sb.append(sentence, i + 1, j).append(first);
+            }
+            sb.append("ma").append("a".repeat(wordIdx++));
+            i = j + 1; // 跳过单个空格
+        }
+        return sb.toString();
+    }
+
 
     /**
      * 821. 字符的最短距离
