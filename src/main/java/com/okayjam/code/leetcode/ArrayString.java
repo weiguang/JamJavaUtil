@@ -65,7 +65,8 @@ public class ArrayString {
 //        System.out.println(new ArrayString().isPossible(new int[]{1,2,3,3,4,5}));
 //        System.out.println(new ArrayString().findNumberOfLIS(new int[]{1,2,4,3,5,4,7,2}));
 //        System.out.println(new ArrayString().maximumSwap(2736));
-        System.out.println(new ArrayString().countPrimeSetBits(6,10));
+//        System.out.println(new ArrayString().countPrimeSetBits(6,10));
+        System.out.println(new ArrayString().numFriendRequests(new int[]{108,115,5,24,82}));
 
      }
 
@@ -91,6 +92,29 @@ public class ArrayString {
         int temp = nums[i];
         nums[i] = nums[j];
         nums[j] = temp;
+    }
+
+    /**
+     * 825. 适龄的朋友
+     * @param ages ages
+     * @return ans
+     */
+    public int numFriendRequests(int[] ages) {
+        int n = ages.length;
+        int[] pre = new int[121];
+        for (int age : ages) {
+            pre[age]++;
+        }
+        for (int i = 1; i < pre.length; i++) {
+            pre[i] += pre[i-1];
+        }
+        int ans = 0;
+        for (int age : ages) {
+            if (age < 15) continue;
+            int l = age / 2 + 7;
+            ans += pre[age] - pre[l] - 1;
+        }
+        return ans;
     }
 
     /**
