@@ -152,6 +152,34 @@ public class ArrayString {
     }
 
     /**
+     * 826. 安排工作以达到最大收益
+     * @param difficulty d
+     * @param profit p
+     * @param worker w
+     * @return ans
+     */
+    public int maxProfitAssignment(int[] difficulty, int[] profit, int[] worker) {
+        int n = difficulty.length;
+        int m = worker.length;
+        int[][] jobs = new int[n][2];
+        for (int i = 0; i < n; i++) {
+            jobs[i][0] = difficulty[i];
+            jobs[i][1] = profit[i];
+        }
+        Arrays.sort(jobs, Comparator.comparingInt(a -> a[0]));
+        Arrays.sort(worker);
+        int ans = 0, best = 0;
+        for (int i = 0, j = 0; i < m; i++) {
+            while (j < n && jobs[j][0] <= worker[i]) {
+                best = Math.max(best, jobs[j][1]);
+                j++;
+            }
+            ans += best;
+        }
+        return ans;
+    }
+
+    /**
      * 822. 翻转卡片游戏
      * @param fronts fronts
      * @param backs backs
