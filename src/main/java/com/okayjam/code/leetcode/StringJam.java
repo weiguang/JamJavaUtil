@@ -69,6 +69,28 @@ public class StringJam {
     }
 
     /**
+     * 830. 较大分组的位置
+     * @param s s
+     * @return ans
+     */
+    public List<List<Integer>> largeGroupPositions(String s) {
+        List<List<Integer>> ans = new ArrayList<>();
+        int n = s.length(), start = 0;
+        for (int i = 1; i < n; i++) {
+            if (s.charAt(i) != s.charAt(start)) {
+                if (i - start >= 3) {
+                    ans.add(Arrays.asList(start, i - 1));
+                }
+                start = i;
+            }
+        }
+        if (n - start >= 3) {
+            ans.add(Arrays.asList(start, n - 1));
+        }
+        return ans;
+    }
+
+    /**
      * 824. 山羊拉丁文
      * @param sentence sentence
      * @return ans
