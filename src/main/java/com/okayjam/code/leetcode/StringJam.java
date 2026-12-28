@@ -68,6 +68,32 @@ public class StringJam {
         String word = null; // 节点到达词根结尾时直接存储完整词根
     }
 
+
+    /**
+     * 831. 隐藏个人信息
+     * @param s s
+     * @return ans
+     */
+    public String maskPII(String s) {
+        final String[] COUNTRY = {"", "+*-", "+**-", "+***-"};
+        int at = s.indexOf('@');
+        if (at > 0) {
+            s = s.toLowerCase();
+            // 首字符 + 5 个 '*' + 名字最后一个字符及后续域名
+            return s.charAt(0) + "*****" + s.substring(at - 1);
+        }
+
+        // 只提取数字（题目保证总共有 10~13 位数字）
+        char[] digits = new char[13];
+        int len = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (Character.isDigit(c)) {
+                digits[len++] = c;
+            }
+        }
+        return COUNTRY[len - 10] + "***-***-" + new String(digits, len - 4, 4);
+    }
     /**
      * 830. 较大分组的位置
      * @param s s
