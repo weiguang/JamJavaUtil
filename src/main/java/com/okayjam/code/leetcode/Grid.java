@@ -41,6 +41,24 @@ public class Grid {
     }
 
     /**
+     * 832. 翻转图像
+     * @param image image
+     * @return ans
+     */
+    public int[][] flipAndInvertImage(int[][] image) {
+        int m = image.length, n = image[0].length;
+        for (int i = 0; i < m; i++) {
+            for (int j = 0, k = n - 1; j < k; j++, k--) {
+                // 如果前后不一样，交换后反转没有变化，所以不需要操作，如果一样，那就反转就行
+                if (image[i][j] == image[i][k]) image[i][k] = (image[i][j] ^= 1);
+            }
+            // 中间一位没有交换，需要反转
+            if ((n & 1) == 1) image[i][n / 2] ^= 1;
+        }
+        return image;
+    }
+
+    /**
      * 807. 保持城市天际线
      * 贪心：每个位置能增高的上限，取决于所在行最大值（东西天际线）与所在列最大值（南北天际线）的较小值。
      * 时间复杂度：O(n^2)，空间复杂度：O(n)
