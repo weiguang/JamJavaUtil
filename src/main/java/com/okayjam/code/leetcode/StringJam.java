@@ -45,7 +45,8 @@ public class StringJam {
 //          System.out.println(new StringJam().decodeString("3[a2[c]]"));
 //          System.out.println(new StringJam().repeatedSubstringPattern("babbabbabbabbab"));
 //          System.out.println(new StringJam().validIPAddress("2001:0db8:85a3:0:0:8A2E:0370:7334:"));
-          System.out.println(new StringJam().longestWord(new String[]{"w","wo", "wor", "worl", "world"}));
+//          System.out.println(new StringJam().longestWord(new String[]{"w","wo", "wor", "worl", "world"}));
+          System.out.println(new StringJam().findReplaceString("jjievdtjfb", new int[]{4,6,1}, new String[]{"md","tjgb","jf"}, new String[]{"foe","oov","e"}));
 
     }
 
@@ -68,6 +69,51 @@ public class StringJam {
         String word = null; // 节点到达词根结尾时直接存储完整词根
     }
 
+    /**
+     * 833. 字符串中的查找与替换
+     * @param s s
+     * @param indices i
+     * @param sources s
+     * @param targets t
+     * @return ans
+     */
+    public String findReplaceString(String s, int[] indices, String[] sources, String[] targets) {
+        int n = s.length();
+        // 映射数组：replaceIdx[pos] 存储“在原串下标 pos 处生效的操作编号 i”
+        int[] replaceIdx = new int[n];
+        // 初始化为 -1，表示该位置默认不执行替换
+        Arrays.fill(replaceIdx, -1);
+
+        // 第一步：预处理所有操作，只记录真正匹配成功的
+        for (int i = 0; i < indices.length; i++) {
+            int pos = indices[i];
+            // 检查原串 s 从 pos 开始是否恰好匹配 sources[i]
+            // 注：startsWith 自带越界判断，超出 s 长度时会安全返回 false
+            if (s.startsWith(sources[i], pos)) {
+                // 只有匹配成功才写入；同一 pos 有多条操作时，失败的不会覆盖成功的
+                // 题目保证生效的替换互不重叠，因此同一 pos 最多只有一条有效匹配
+                replaceIdx[pos] = i;
+            }
+        }
+
+        // 第二步：从左到右扫描原串，按映射结果拼接最终字符串
+        StringBuilder sb = new StringBuilder();
+        // 不在 for 头部统一写 i++，因为替换后需要一次跳过整个 sources[idx] 的长度
+        for (int i = 0; i < n; ) {
+            if (replaceIdx[i] != -1) {
+                // 命中替换：追加目标串，指针直接跳过被替换掉的原串子串
+                int idx = replaceIdx[i];
+                sb.append(targets[idx]);
+                i += sources[idx].length();
+            } else {
+                // 未命中替换：原样保留当前字符，指针后移 1 位
+                sb.append(s.charAt(i));
+                i++;
+            }
+        }
+
+        return sb.toString();
+    }
 
     /**
      * 831. 隐藏个人信息
