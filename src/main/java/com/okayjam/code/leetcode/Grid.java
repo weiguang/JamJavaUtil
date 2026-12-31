@@ -41,6 +41,49 @@ public class Grid {
     }
 
     /**
+     * 835. 图像重叠
+     * @param img1 img1
+     * @param img2 img2
+     * @return ans
+     */
+    public int largestOverlap(int[][] img1, int[][] img2) {
+        int n = img1.length;
+        List<int[]> ones1 = new ArrayList<>();
+        List<int[]> ones2 = new ArrayList<>();
+
+        // 1. 收集所有 1 的坐标（矩阵每个位置只扫一次，坐标唯一不重复）
+        for (int r = 0; r < n; r++) {
+            for (int c = 0; c < n; c++) {
+                if (img1[r][c] == 1) {
+                    ones1.add(new int[]{r, c});
+                }
+                if (img2[r][c] == 1) {
+                    ones2.add(new int[]{r, c});
+                }
+            }
+        }
+        // 2. 位移范围是 [-(n - 1), n - 1]，加 offset 映射到 [0, 2n - 2]，防止数组下标为负
+        int offset = n - 1;
+        int size = 2 * n - 1;
+        int[][] cnt = new int[size][size];
+        int ans = 0;
+        // 3. 按位移向量 (dx, dy) 分桶计数（统一用 img2 - img1）
+        for (int[] p1 : ones1) {
+            for (int[] p2 : ones2) {
+                int dx = p2[0] - p1[0] + offset;
+                int dy = p2[1] - p1[1] + offset;
+                // 同一个位移下 p1 和 p2 一一对应，不会重复计数
+                cnt[dx][dy]++;
+                // ans 只记录所有桶里的最大值，不累加不同位移的结果
+                if (cnt[dx][dy] > ans) {
+                    ans = cnt[dx][dy];
+                }
+            }
+        }
+        return ans;
+    }
+
+    /**
      * 832. 翻转图像
      * @param image image
      * @return ans
