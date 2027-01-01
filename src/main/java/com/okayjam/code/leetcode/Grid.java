@@ -41,6 +41,18 @@ public class Grid {
     }
 
     /**
+     * 836. 矩形重叠
+     * @param rec1 rec1
+     * @param rec2 rec2
+     * @return ans
+     */
+    public boolean isRectangleOverlap(int[] rec1, int[] rec2) {
+        if (rec1[1] >= rec2[3] || rec1[3] <= rec2[1]) return false;
+        if (rec1[0] >= rec2[2] || rec1[2] <= rec2[0]) return false;
+        return true;
+    }
+
+    /**
      * 835. 图像重叠
      * @param img1 img1
      * @param img2 img2
