@@ -95,6 +95,41 @@ public class ArrayString {
     }
 
     /**
+     * 837. 新 21 点
+     * @param n n
+     * @param k k
+     * @param maxPts m
+     * @return ans
+     */
+    public double new21Game(int n, int k, int maxPts) {
+        // 特判：k == 0 开局即停且 0 <= n；n >= k - 1 + maxPts 时最大可能得分也不会超过 n
+        if (k == 0 || n >= k - 1 + maxPts) {
+            return 1.0;
+        }
+
+        // 长度开到 k + maxPts，覆盖 [0, k - 1 + maxPts]，循环内无需越界判断
+        double[] dp = new double[k + maxPts];
+
+        // 终止态初始化：[k, n] 概率为 1.0，[n + 1, k - 1 + maxPts] 默认 0.0
+        // 经上方剪枝后，保证 k >= 1 且 n <= k - 2 + maxPts，不会越界
+        for (int i = k; i <= n; i++) {
+            dp[i] = 1.0;
+        }
+
+        // 初始窗口 [k, k - 1 + maxPts] 内 1.0 的个数
+        double windowSum = n - k + 1;
+
+        for (int i = k - 1; i >= 0; i--) {
+            dp[i] = windowSum / maxPts;
+            // 窗口左移一格：补入刚算出的 dp[i]，踢出最右端 dp[i + maxPts]
+            windowSum += dp[i] - dp[i + maxPts];
+        }
+
+        return dp[0];
+    }
+
+
+    /**
      * 825. 适龄的朋友
      * @param ages ages
      * @return ans
